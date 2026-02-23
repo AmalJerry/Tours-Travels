@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Angel Tours & Travels – Premium Tours & Holidays{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" {% if settings.hero_image %}style="background-image: url('{{ settings.hero_image.url }}');"{% endif %}>
+  <div class="hero-overlay"></div>
+  <div class="container">
+    <div class="hero-content text-center mx-auto">
+      <span class="hero-badge">Discover The World</span>
+      <h1 class="hero-title">
+        {% if settings.hero_title %}
+          {{ settings.hero_title|safe }}
+        {% else %}
+          <em>Extraordinary Journeys Await</em>
+        {% endif %}
+      </h1>
+      <p class="hero-text">
+        {% if settings.hero_subtitle %}
+          {{ settings.hero_subtitle }}
+        {% else %}
+          Experience premium travel packages curated for the discerning traveler. From exotic destinations to luxury accommodations, we craft unforgettable memories.
+        {% endif %}
+      </p>
+      <div class="hero-buttons justify-content-center">
+        <a href="{% url 'travel:package_list' %}" class="hero-btn hero-btn-dark">
+          <span>Explore Packages</span>
+        </a>
+        <a href="https://wa.me/917510477037" class="hero-btn hero-btn-whatsapp" target="_blank">
+          <span>Contact on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose Us Section -->
+<section class="section why-choose-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge" style="background: rgba(255,255,255,0.2); color: #fff;">Why Choose Us</span>
+      <h2 class="section-title">Why Travel With Us?</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <h4>100% Trusted</h4>
+          <p>We are a trusted tour agency with verified packages and transparent pricing</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-trophy"></i>
+          </div>
+          <h4>Expert Team</h4>
+          <p>Years of travel experience ensuring you get the best curated experiences</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-emoji-smile"></i>
+          </div>
+          <h4>Happy Customers</h4>
+          <p>Hundreds of satisfied travelers who have experienced our premium services</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-headset"></i>
+          </div>
+          <h4>24/7 Support</h4>
+          <p>Round the clock customer support for all your travel needs and queries</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Packages Section -->
+<section class="section bg-light-custom">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Tour Packages</span>
+      <h2 class="section-title">Featured Experiences</h2>
+      <p class="section-subtitle">Handpicked luxury experiences with curated stays, transfers and guided sightseeing</p>
+    </div>
+    <div class="row g-4">
+      {% for pkg in featured_packages %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card package-card h-100">
+            <div class="package-card-img">
+              {% if pkg.main_image %}
+                <img src="{{ pkg.main_image.url }}" alt="{{ pkg.title }}">
+              {% elif pkg.images.all %}
+                <img src="{{ pkg.images.first.image.url }}" alt="{{ pkg.title }}">
+              {% else %}
+                <img src="{% static 'img/placeholder.jpg' %}" alt="{{ pkg.title }}">
+              {% endif %}
+              <span class="package-badge">{{ pkg.get_luxury_level_display }}</span>
+              <span class="package-duration"><i class="bi bi-moon-stars me-1"></i> {{ pkg.duration_nights }} Nights</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <span class="package-destination">{{ pkg.destination.name }}</span>
+              <h5 class="package-title">{{ pkg.title }}</h5>
+              <p class="package-desc">{{ pkg.subtitle|default:pkg.summary|truncatewords:18 }}</p>
+              <div class="package-footer mt-auto">
+                <div class="package-price">
+                  <span class="label">Starting from</span>
+                  <span class="amount">{{ pkg.from_price_display }}</span>
+                </div>
+                <a href="{% url 'travel:package_detail' pkg.id %}" class="btn btn-outline-primary btn-sm rounded-pill">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12 text-center py-5">
+          <i class="bi bi-compass display-1 text-muted mb-3"></i>
+          <h4>No packages available yet</h4>
+          <p class="text-muted">Check back soon for exciting travel packages!</p>
+        </div>
+      {% endfor %}
+    </div>
+    {% if featured_packages %}
+      <div class="text-center mt-5">
+        <a href="{% url 'travel:package_list' %}" class="btn btn-primary btn-lg rounded-pill">
+          View All Packages <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Exploring Destinations Section -->
+{% if featured_destinations %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Destinations</span>
+      <h2 class="section-title">Exploring The World</h2>
+      <p class="section-subtitle">Discover amazing destinations handpicked for unforgettable experiences</p>
+    </div>
+    <div class="row g-4">
+      {% for dest in featured_destinations %}
+        <div class="col-md-6 col-lg-4">
+          <a href="{% url 'travel:package_list' %}?destination={{ dest.id }}" class="destination-card d-block">
+            {% if dest.hero_image %}
+              <img src="{{ dest.hero_image.url }}" alt="{{ dest.name }}">
+            {% else %}
+              <img src="{% static 'img/placeholder.jpg' %}" alt="{{ dest.name }}">
+            {% endif %}
+            <div class="destination-overlay">
+              <div class="destination-info">
+                <h4>{{ dest.name }}</h4>
+                <p>{% if dest.country %}{{ dest.country }}{% else %}Explore packages{% endif %}</p>
+              </div>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Stats Section -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-item">
+          <div class="stat-number">{{ settings.stat_packages|default:"100+" }}</div>
+          <div class="stat-label">Tour Packages</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-item">
+          <div class="stat-number">{{ settings.stat_customers|default:"500+" }}</div>
+          <div class="stat-label">Happy Customers</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-item">
+          <div class="stat-number">{{ settings.stat_destinations|default:"50+" }}</div>
+          <div class="stat-label">Destinations</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-item">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Customer Support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials Section -->
+<section class="section bg-light-custom">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Testimonials</span>
+      <h2 class="section-title">What Our Customers Say</h2>
+      <p class="section-subtitle">Real stories from real travelers who experienced our services</p>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+        <div class="col-md-6 col-lg-4">
+          <div class="testimonial-card">
+            <span class="testimonial-quote">"</span>
+            <p class="testimonial-text">{{ t.quote|truncatewords:40 }}</p>
+            <div class="testimonial-author">
+              {% if t.photo %}
+                <img src="{{ t.photo.url }}" class="testimonial-avatar" alt="{{ t.name }}">
+              {% else %}
+                <div class="testimonial-avatar d-flex align-items-center justify-content-center" style="background: var(--primary-light); color: var(--primary);">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+              {% endif %}
+              <div class="testimonial-info">
+                <h5>{{ t.name }}</h5>
+                {% if t.location %}
+                  <span>{{ t.location }}</span>
+                {% endif %}
+                <div class="testimonial-rating">
+                  {% for i in "12345"|slice:":t.rating" %}★{% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12 text-center py-4">
+          <p class="text-muted">No testimonials yet. Be the first to share your experience!</p>
+        </div>
+      {% endfor %}
+    </div>
+    {% if testimonials %}
+      <div class="text-center mt-4">
+        <a href="{% url 'travel:reviews' %}" class="btn btn-outline-primary rounded-pill">
+          Read All Reviews <i class="bi bi-arrow-right ms-2"></i>
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Ready to Start Your Journey?</h2>
+    <p>Contact us today and let us plan your perfect holiday experience</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'travel:enquiry' %}" class="btn btn-lg rounded-pill">
+        <i class="bi bi-send me-2"></i> Send Enquiry
+      </a>
+      <a href="https://wa.me/917510477037" class="btn btn-whatsapp btn-lg rounded-pill" target="_blank">
+        <i class="bi bi-whatsapp me-2"></i> Chat on WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us | Angel Tours & Travels{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header page-header-about">
+  <div class="container">
+    <div class="page-header-content">
+      <h1 class="page-title">About Us</h1>
+      <p class="page-subtitle">Your trusted travel companion since day one</p>
+    </div>
+  </div>
+</section>
+
+<!-- About Content Section -->
+<section class="section">
+  <div class="container">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <div class="about-image">
+          <img src="{% static 'img/about-travel.jpg' %}" alt="About Angel Tours" onerror="this.src='https://images.unsplash.com/photo-1527631746610-bca00a040d60?w=800&h=1200&fit=crop'">
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="about-text">
+          <span class="section-badge">About Angel Tours</span>
+          <h2>We Promise to Be With You on a Grand Journey</h2>
+          <p>
+            Angel Tours & Travels is a Kerala-based company that offers domestic and international tour packages. 
+            Our young and expert in-house team helps you manage the trips and provides advice on different 
+            tour packages suitable for your requirements.
+          </p>
+          <p>
+            As the name suggests, Angel Tours & Travels will be your trusted companion, and we make sure you 
+            are completely satisfied with our services. You can also get 24/7 customer support for all your 
+            travel needs.
+          </p>
+          <p>
+            "Travel is the one thing you can buy that makes you richer." At Angel Tours & Travels, we believe 
+            in making your travel dreams come true so that you can keep collecting memories and experiences. 
+            We've been creating amazing travel experiences through our innovative packaged holidays and other 
+            essential travel services.
+          </p>
+          <ul class="about-features">
+            <li>Verified & Trusted Tour Packages</li>
+            <li>Premium Stays & Accommodations</li>
+            <li>Professional Tour Guides</li>
+            <li>24/7 Customer Support</li>
+            <li>Customizable Itineraries</li>
+          </ul>
+          <a href="{% url 'travel:enquiry' %}" class="btn btn-primary rounded-pill">
+            <i class="bi bi-send me-2"></i> Send Enquiry
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mission Section -->
+<section class="section bg-light-custom">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-6">
+        <div class="about-text">
+          <span class="section-badge">Our Vision</span>
+          <h2>Our Mission</h2>
+          <p>
+            Our mission is to make a quick break from everyday life, a fun-filled holiday vacation, 
+            and a quiet and relaxing time of rest to guarantee that you have a satisfied experience 
+            with healthy encounters. All our vacation services are available to you regardless of your budget.
+          </p>
+          <p>
+            We want to take you on an adventure to explore beautiful destinations where you can enjoy 
+            stunning beauty and mesmerizing views that are beyond your imagination.
+          </p>
+          <p>
+            By arranging every facility according to the budget of the travelers, we hope to provide 
+            the best tour packages that are affordable and worth every penny spent on the travel.
+          </p>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="about-text">
+          <span class="section-badge">Our Promise</span>
+          <h2>Come as a Guest, Leave as a Friend</h2>
+          <p>
+            We will ensure that Angel Tours & Travels helps you develop your memorable experiences. 
+            Our dedicated team works tirelessly to plan every detail of your trip, from accommodations 
+            to transportation, from activities to dining.
+          </p>
+          <p>
+            We promise to be with the tourists on a grand journey to all corners of the world. 
+            Whether you're looking for an adventure-filled trip or a relaxing getaway, we've got 
+            you covered with our diverse range of packages.
+          </p>
+          <p>
+            Our goal is simple – to make travel accessible, enjoyable, and memorable for everyone. 
+            Join us on this incredible journey and let us show you the world!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose Us -->
+<section class="section why-choose-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge" style="background: rgba(255, 255, 255, 0.03); color: #fff;">Our Strengths</span>
+      <h2 class="section-title">Why Travel With Us?</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
+          <h4>100% Trusted</h4>
+          <p>We are a trusted tour agency with verified packages and transparent pricing</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-trophy"></i>
+          </div>
+          <h4>Expert Team</h4>
+          <p>Years of travel experience ensuring you get the best curated experiences</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-emoji-smile"></i>
+          </div>
+          <h4>Happy Customers</h4>
+          <p>Hundreds of satisfied travelers who have experienced our premium services</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon">
+            <i class="bi bi-headset"></i>
+          </div>
+          <h4>24/7 Support</h4>
+          <p>Round the clock customer support for all your travel needs and queries</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+{% comment %} <section class="cta-section">
+  <div class="container">
+    <h2>Ready to Explore the World?</h2>
+    <p>Let us help you plan your dream vacation today!</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'travel:package_list' %}" class="btn btn-lg rounded-pill">
+        <i class="bi bi-compass me-2"></i> View Packages
+      </a>
+      <a href="https://wa.me/917510477037" class="btn btn-whatsapp btn-lg rounded-pill" target="_blank">
+        <i class="bi bi-whatsapp me-2"></i> Chat on WhatsApp
+      </a>
+    </div>
+  </div>
+</section> {% endcomment %}
+{% endblock %}

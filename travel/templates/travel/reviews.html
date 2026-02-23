@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Customer Reviews | Angel Tours & Travels{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header page-header-reviews">
+  <div class="container">
+    <div class="page-header-content">
+      <h1 class="page-title">Customer Reviews</h1>
+      <p class="page-subtitle">Real experiences from travelers who explored with us</p>
+    </div>
+  </div>
+</section>
+
+<!-- Reviews Section -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Testimonials</span>
+      <h2 class="section-title">What Our Travelers Say</h2>
+      <p class="section-subtitle">Real experiences from real customers who trusted us with their travel plans</p>
+    </div>
+    
+    <div class="row g-4">
+      {% for t in testimonials %}
+        <div class="col-md-6 col-lg-4">
+          <div class="testimonial-card">
+            <span class="testimonial-quote">"</span>
+            <p class="testimonial-text">{{ t.quote }}</p>
+            <div class="testimonial-author">
+              {% if t.photo %}
+                <img src="{{ t.photo.url }}" class="testimonial-avatar" alt="{{ t.name }}">
+              {% else %}
+                <div class="testimonial-avatar d-flex align-items-center justify-content-center" style="background: var(--primary-light); color: var(--primary);">
+                  <i class="bi bi-person-fill"></i>
+                </div>
+              {% endif %}
+              <div class="testimonial-info">
+                <h5>{{ t.name }}</h5>
+                {% if t.location %}
+                  <span>{{ t.location }}</span>
+                {% endif %}
+                <div class="testimonial-rating">
+                  {% for i in "12345"|slice:":t.rating" %}★{% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12 text-center py-5">
+          <i class="bi bi-chat-quote display-1 text-muted mb-3"></i>
+          <h4>No reviews yet</h4>
+          <p class="text-muted mb-4">Be the first to share your travel experience with us!</p>
+          <a href="{% url 'travel:package_list' %}" class="btn btn-primary rounded-pill">
+            Explore Our Packages
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if testimonials %}
+    <!-- Pagination if needed -->
+    {% if is_paginated %}
+      <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link rounded-pill me-2" href="?page={{ page_obj.previous_page_number }}">
+                <i class="bi bi-chevron-left"></i> Previous
+              </a>
+            </li>
+          {% endif %}
+          
+          {% for num in paginator.page_range %}
+            {% if num == page_obj.number %}
+              <li class="page-item active"><span class="page-link rounded-pill mx-1">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <li class="page-item">
+                <a class="page-link rounded-pill mx-1" href="?page={{ num }}">{{ num }}</a>
+              </li>
+            {% endif %}
+          {% endfor %}
+          
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link rounded-pill ms-2" href="?page={{ page_obj.next_page_number }}">
+                Next <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+<!-- Package Reviews Section -->
+{% if package_reviews %}
+<section class="section bg-light-custom">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-badge">Package Reviews</span>
+      <h2 class="section-title">Latest Package Reviews</h2>
+    </div>
+    <div class="row g-4">
+      {% for r in package_reviews %}
+        <div class="col-md-6">
+          <div class="review-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h5 class="mb-1">{{ r.name }}</h5>
+                <small class="text-muted">{{ r.package.title }}</small>
+              </div>
+              <span class="text-warning">
+                {% for i in "12345"|slice:":r.rating" %}★{% endfor %}
+              </span>
+            </div>
+            {% if r.title %}<p class="fw-semibold mb-1">{{ r.title }}</p>{% endif %}
+            <p class="text-muted mb-0">{{ r.comment }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Had a Great Experience?</h2>
+    <p>Share your story and help other travelers make informed decisions</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'travel:package_list' %}" class="btn btn-lg rounded-pill">
+        <i class="bi bi-compass me-2"></i> View Packages
+      </a>
+      <a href="{% url 'travel:enquiry' %}" class="btn btn-outline-light btn-lg rounded-pill">
+        <i class="bi bi-send me-2"></i> Plan Your Trip
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

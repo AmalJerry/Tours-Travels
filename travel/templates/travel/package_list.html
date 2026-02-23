@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Tour Packages | Angel Tours & Travels{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header page-header-packages">
+  <div class="container">
+    <div class="page-header-content">
+      <h1 class="page-title">Our Travel Packages</h1>
+      <p class="page-subtitle">Explore our curated collection of extraordinary journeys</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- Filters -->
+    <div class="filter-section mb-5">
+      <div class="filter-header">
+        <h5 class="filter-title"><i class="bi bi-sliders me-2"></i>Find Your Perfect Trip</h5>
+      </div>
+      <form method="get" class="filter-form">
+        <div class="row g-4 align-items-end">
+          <div class="col-12 col-md-6 col-lg-3">
+            <label class="filter-label">Destination</label>
+            <div class="filter-input-wrapper">
+              <i class="bi bi-geo-alt filter-icon"></i>
+              <select name="destination" class="form-select filter-select">
+                <option value="">All destinations</option>
+                {% for d in destinations %}
+                  <option value="{{ d.id }}" {% if request.GET.destination|default:'' == d.id|stringformat:"s" %}selected{% endif %}>
+                    {{ d.name }}{% if d.country %}, {{ d.country }}{% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="col-6 col-md-6 col-lg-3">
+            <label class="filter-label">Luxury Level</label>
+            <div class="filter-input-wrapper">
+              <i class="bi bi-star filter-icon"></i>
+              <select name="luxury" class="form-select filter-select">
+                <option value="">Any level</option>
+                {% for value, label in luxury_choices %}
+                  <option value="{{ value }}" {% if request.GET.luxury == value %}selected{% endif %}>
+                    {{ label }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="col-6 col-md-6 col-lg-3">
+            <label class="filter-label">Sort By</label>
+            <div class="filter-input-wrapper">
+              <i class="bi bi-sort-down filter-icon"></i>
+              <select name="sort" class="form-select filter-select">
+                <option value="">Recommended</option>
+                <option value="price_low" {% if request.GET.sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_high" {% if request.GET.sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+              </select>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 col-lg-3">
+            <div class="filter-buttons">
+              <button type="submit" class="btn btn-primary rounded-pill flex-grow-1">
+                <i class="bi bi-search me-2"></i> Search
+              </button>
+              <a href="{% url 'travel:package_list' %}" class="btn btn-outline-secondary rounded-pill" title="Clear Filters">
+                <i class="bi bi-x-lg"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Results Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div class="text-muted">
+        {% if page_obj.paginator.count %}
+          Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} packages
+        {% else %}
+          No packages found
+        {% endif %}
+      </div>
+      <a href="{% url 'travel:enquiry' %}" class="btn btn-outline-primary btn-sm rounded-pill d-none d-md-inline-flex">
+        <i class="bi bi-send me-2"></i> Custom Trip Request
+      </a>
+    </div>
+
+    <!-- Packages Grid -->
+    <div class="row g-4">
+      {% for pkg in packages %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card package-card h-100">
+            <div class="package-card-img">
+              {% if pkg.main_image %}
+                <img src="{{ pkg.main_image.url }}" alt="{{ pkg.title }}">
+              {% elif pkg.images.all %}
+                <img src="{{ pkg.images.first.image.url }}" alt="{{ pkg.title }}">
+              {% else %}
+                <img src="{% static 'img/placeholder.jpg' %}" alt="{{ pkg.title }}">
+              {% endif %}
+              <span class="package-badge">{{ pkg.get_luxury_level_display }}</span>
+              <span class="package-duration"><i class="bi bi-moon-stars me-1"></i> {{ pkg.duration_nights }} Nights</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <span class="package-destination">{{ pkg.destination.name }}</span>
+              <h5 class="package-title">{{ pkg.title }}</h5>
+              {% if pkg.subtitle %}
+                <p class="package-desc">{{ pkg.subtitle|truncatewords:20 }}</p>
+              {% else %}
+                <p class="package-desc">{{ pkg.summary|truncatewords:20 }}</p>
+              {% endif %}
+              <div class="package-footer mt-auto">
+                <div class="package-price">
+                  <span class="label">Starting from</span>
+                  <span class="amount">{{ pkg.from_price_display }}</span>
+                </div>
+                <a href="{% url 'travel:package_detail' pkg.id %}" class="btn btn-outline-primary btn-sm rounded-pill">
+                  View Details
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="text-center py-5">
+            <i class="bi bi-search display-1 text-muted mb-3"></i>
+            <h4>No packages found</h4>
+            <p class="text-muted mb-4">No packages match the selected filters. Try adjusting your search criteria.</p>
+            <a href="{% url 'travel:package_list' %}" class="btn btn-primary rounded-pill me-2">
+              Clear Filters
+            </a>
+            <a href="https://wa.me/917510477037" class="btn btn-whatsapp rounded-pill" target="_blank">
+              <i class="bi bi-whatsapp me-2"></i> Request Custom Trip
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+      <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link rounded-pill me-2" href="?page={{ page_obj.previous_page_number }}{% if request.GET.destination %}&destination={{ request.GET.destination }}{% endif %}{% if request.GET.luxury %}&luxury={{ request.GET.luxury }}{% endif %}">
+                <i class="bi bi-chevron-left"></i> Previous
+              </a>
+            </li>
+          {% else %}
+            <li class="page-item disabled">
+              <span class="page-link rounded-pill me-2"><i class="bi bi-chevron-left"></i> Previous</span>
+            </li>
+          {% endif %}
+
+          {% for num in paginator.page_range %}
+            {% if num == page_obj.number %}
+              <li class="page-item active"><span class="page-link rounded-pill mx-1">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+              <li class="page-item">
+                <a class="page-link rounded-pill mx-1" href="?page={{ num }}{% if request.GET.destination %}&destination={{ request.GET.destination }}{% endif %}{% if request.GET.luxury %}&luxury={{ request.GET.luxury }}{% endif %}">
+                  {{ num }}
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link rounded-pill ms-2" href="?page={{ page_obj.next_page_number }}{% if request.GET.destination %}&destination={{ request.GET.destination }}{% endif %}{% if request.GET.luxury %}&luxury={{ request.GET.luxury }}{% endif %}">
+                Next <i class="bi bi-chevron-right"></i>
+              </a>
+            </li>
+          {% else %}
+            <li class="page-item disabled">
+              <span class="page-link rounded-pill ms-2">Next <i class="bi bi-chevron-right"></i></span>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Can't Find What You're Looking For?</h2>
+    <p>Let us create a custom travel package just for you!</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'travel:enquiry' %}" class="btn btn-lg rounded-pill">
+        <i class="bi bi-send me-2"></i> Request Custom Trip
+      </a>
+      <a href="https://wa.me/917510477037" class="btn btn-whatsapp btn-lg rounded-pill" target="_blank">
+        <i class="bi bi-whatsapp me-2"></i> Chat on WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

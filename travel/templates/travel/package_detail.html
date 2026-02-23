@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ package.title }} | Angel Tours & Travels{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header page-header-detail">
+  <div class="container">
+    <div class="page-header-content">
+      <h1 class="page-title">{{ package.title }}</h1>
+      <p class="page-subtitle">
+        <i class="bi bi-geo-alt me-1"></i> {{ package.destination.name }} &nbsp;•&nbsp; 
+        <i class="bi bi-moon-stars me-1"></i> {{ package.duration_nights }} Nights &nbsp;•&nbsp; 
+        {{ package.get_luxury_level_display }}
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-4">
+  <div class="container">
+    <div class="row g-4">
+      <!-- Main Content -->
+      <div class="col-lg-8">
+        <!-- Image Gallery -->
+        <div id="packageGallery" class="carousel slide mb-4 rounded-4 overflow-hidden shadow package-gallery" data-bs-ride="carousel">
+          <div class="carousel-inner">
+            {% for img in gallery %}
+              <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                <img src="{{ img.image.url }}" class="d-block w-100" style="height: 500px; object-fit: cover;" alt="{{ img.caption|default:package.title }}">
+              </div>
+            {% empty %}
+              <div class="carousel-item active">
+                {% if package.main_image %}
+                  <img src="{{ package.main_image.url }}" class="d-block w-100" style="height: 500px; object-fit: cover;" alt="{{ package.title }}">
+                {% else %}
+                  <img src="{% static 'img/placeholder.jpg' %}" class="d-block w-100" style="height: 500px; object-fit: cover;" alt="">
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+          {% if gallery|length > 1 %}
+          <button class="carousel-control-prev" type="button" data-bs-target="#packageGallery" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#packageGallery" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          </button>
+          {% endif %}
+        </div>
+
+        <!-- Package Description -->
+        <div class="content-card">
+          <h3 class="content-card-title"><i class="bi bi-info-circle"></i> Package Overview</h3>
+          {% if package.subtitle %}
+            <p class="lead text-muted">{{ package.subtitle }}</p>
+          {% endif %}
+          <div class="package-description">
+            {{ package.description|linebreaks }}
+          </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="content-card">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="content-card-title mb-0"><i class="bi bi-star"></i> Traveler Reviews</h3>
+            {% if avg_rating.count %}
+              <div class="d-flex align-items-center">
+                <span class="text-warning fs-4 me-2">★</span>
+                <span class="fw-bold fs-5">{{ avg_rating.avg|floatformat:1 }}</span>
+                <span class="text-muted ms-2">({{ avg_rating.count }} reviews)</span>
+              </div>
+            {% endif %}
+          </div>
+          
+          {% for r in reviews %}
+            <div class="review-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h5 class="mb-0">{{ r.name }}</h5>
+                  {% if r.title %}<small class="text-muted">{{ r.title }}</small>{% endif %}
+                </div>
+                <span class="text-warning">
+                  {% for i in "12345"|slice:":r.rating" %}★{% endfor %}
+                </span>
+              </div>
+              <p class="text-muted mb-0">{{ r.comment }}</p>
+            </div>
+          {% empty %}
+            <p class="text-muted text-center py-4">
+              <i class="bi bi-chat-quote fs-1 d-block mb-3 opacity-50"></i>
+              No reviews yet – be the first to review this experience.
+            </p>
+          {% endfor %}
+        </div>
+
+        <!-- Write Review Form -->
+        <div class="content-card">
+          <h3 class="content-card-title"><i class="bi bi-pencil-square"></i> Write a Review</h3>
+          <form method="post" action="{% url 'travel:submit_review' package.id %}">
+            {% csrf_token %}
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Your Name *</label>
+                <input type="text" name="name" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Rating *</label>
+                <select name="rating" class="form-select">
+                  <option value="5">5 Stars - Excellent</option>
+                  <option value="4">4 Stars - Very Good</option>
+                  <option value="3">3 Stars - Good</option>
+                  <option value="2">2 Stars - Fair</option>
+                  <option value="1">1 Star - Poor</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Your Review *</label>
+                <textarea name="comment" rows="4" class="form-control" required placeholder="Share your experience with this package..."></textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary rounded-pill px-4">
+                  <i class="bi bi-send me-2"></i> Submit Review
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="col-lg-4">
+        <!-- Price Card -->
+        <div class="booking-card">
+          <div class="booking-card-header">
+            <div>
+              <p class="booking-price-label">Starting from</p>
+              <h2 class="booking-price">{{ package.from_price_display }}</h2>
+              <p class="booking-price-note">per person</p>
+            </div>
+            <span class="booking-badge">{{ package.get_luxury_level_display }}</span>
+          </div>
+
+          <h5 class="booking-title">Enquire / Book Now</h5>
+          <form method="post" action="{% url 'travel:create_booking' package.id %}" class="booking-form">
+            {% csrf_token %}
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input type="text" name="full_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address *</label>
+              <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number *</label>
+              <input type="tel" name="phone" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Number of Travelers</label>
+              <input type="number" name="travellers" min="1" value="2" class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Date</label>
+              <select name="travel_date" class="form-select">
+                {% for d in dates %}
+                  <option value="{{ d.id }}">
+                    {{ d.start_date|date:"d M Y" }} – {{ d.end_date|date:"d M Y" }} ({{ d.get_status_display }})
+                  </option>
+                {% empty %}
+                  <option value="">Flexible dates – we'll suggest options</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Special Requests</label>
+              <textarea name="special_requests" rows="2" class="form-control" placeholder="Any special requirements..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 rounded-pill mb-3">
+              <i class="bi bi-send me-2"></i> Send Enquiry
+            </button>
+            <a href="https://wa.me/917510477037?text=Hi!%20I'm%20interested%20in%20the%20{{ package.title|urlencode }}%20package.%20Please%20share%20more%20details."
+               class="btn btn-whatsapp w-100 rounded-pill" target="_blank">
+              <i class="bi bi-whatsapp me-2"></i> Chat on WhatsApp
+            </a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Related Packages CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Looking for Other Options?</h2>
+    <p>Explore more amazing packages to find your perfect trip</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="{% url 'travel:package_list' %}" class="btn btn-lg rounded-pill">
+        <i class="bi bi-compass me-2"></i> View All Packages
+      </a>
+      <a href="{% url 'travel:enquiry' %}" class="btn btn-outline-light btn-lg rounded-pill">
+        <i class="bi bi-send me-2"></i> Custom Trip Request
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}
