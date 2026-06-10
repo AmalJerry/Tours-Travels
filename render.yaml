@@ -8,7 +8,7 @@ services:
     name: luxtravel
     runtime: python
     plan: free
-    buildCommand: "./build.sh"
+    buildCommand: "bash build.sh"
     startCommand: "gunicorn luxtravel.wsgi:application"
     envVars:
       - key: DATABASE_URL
