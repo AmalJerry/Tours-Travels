@@ -1,0 +1,23 @@
+databases:
+  - name: luxtravel-db
+    databaseName: luxtravel
+    plan: free
+
+services:
+  - type: web
+    name: luxtravel
+    runtime: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn luxtravel.wsgi:application"
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: luxtravel-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.6
+      - key: DEBUG
+        value: "False"
